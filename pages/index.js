@@ -125,6 +125,7 @@ export async function getStaticProps() {
 export default function Home({ sampleJobs = [] }) {
   const laserPages = getPagesByCategory("laser");
   const printPages = getPagesByCategory("3d");
+  const channelPages = getPagesByCategory("channels");
 
   const websiteSchema = {
     "@context": "https://schema.org",
@@ -283,34 +284,62 @@ export default function Home({ sampleJobs = [] }) {
         </div>
       </section>
 
-      {/* Supporting Utilities */}
-      <section className="no-print mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Link
-          href="/machine-rate-calculator"
-          className="group rounded-card border border-line bg-surface p-6 transition-colors hover:border-accent"
-        >
-          <div className="text-xs font-medium text-mute">Shared utility</div>
-          <div className="mt-1 font-display text-lg font-bold text-ink group-hover:text-accent">
-            Machine Hourly Rate Calculator →
-          </div>
-          <p className="mt-2 text-sm text-mute">
-            Find the real depreciation, electricity, and maintenance cost per
-            hour for diode, CO₂, fiber, FDM, and resin machines.
+      {/* Supporting Utilities & Sales Channel Calculators */}
+      <section className="no-print mt-12">
+        <div className="mb-4 border-b border-line pb-3">
+          <h2 className="font-display text-xl font-bold text-ink">
+            Channels, Fees & Shop Rate Calculators
+          </h2>
+          <p className="mt-1 text-sm text-mute">
+            Compare Etsy, Offsite Ads, Shopify, and Craft Fair booth pricing—and
+            calculate your true hourly machine cost.
           </p>
-        </Link>
-        <Link
-          href="/etsy-fee-calculator"
-          className="group rounded-card border border-line bg-surface p-6 transition-colors hover:border-accent"
-        >
-          <div className="text-xs font-medium text-mute">Shared utility</div>
-          <div className="mt-1 font-display text-lg font-bold text-ink group-hover:text-accent">
-            Etsy & Channel Fee Reverse Calculator →
-          </div>
-          <p className="mt-2 text-sm text-mute">
-            See exactly what to charge on Etsy, Offsite Ads, Shopify, or Square
-            so you keep the same dollar profit per order.
-          </p>
-        </Link>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Link
+            href="/machine-rate-calculator"
+            className="group rounded-card border border-line bg-surface p-6 transition-colors hover:border-accent"
+          >
+            <div className="text-xs font-medium text-mute">Shared utility</div>
+            <div className="mt-1 font-display text-lg font-bold text-ink group-hover:text-accent">
+              Machine Hourly Rate Calculator →
+            </div>
+            <p className="mt-2 text-sm text-mute">
+              Find the real depreciation, electricity, and maintenance cost per
+              hour for diode, CO₂, fiber, FDM, and resin machines.
+            </p>
+          </Link>
+          <Link
+            href="/etsy-fee-calculator"
+            className="group rounded-card border border-line bg-surface p-6 transition-colors hover:border-accent"
+          >
+            <div className="text-xs font-medium text-mute">Shared utility</div>
+            <div className="mt-1 font-display text-lg font-bold text-ink group-hover:text-accent">
+              Etsy & Channel Fee Reverse Calculator →
+            </div>
+            <p className="mt-2 text-sm text-mute">
+              See exactly what Etsy takes from $10–$100 sales and what to charge
+              to keep your full dollar profit.
+            </p>
+          </Link>
+          {channelPages.map((page) => (
+            <Link
+              key={page.slug}
+              href={`/${page.slug}`}
+              className="group rounded-card border border-line bg-surface p-6 transition-colors hover:border-accent"
+            >
+              <div className="text-xs font-medium text-mute">
+                {page.categoryLabel}
+              </div>
+              <div className="mt-1 font-display text-lg font-bold text-ink group-hover:text-accent">
+                {page.shortTitle} Calculator →
+              </div>
+              <p className="mt-2 text-sm text-mute line-clamp-2">
+                {page.intro}
+              </p>
+            </Link>
+          ))}
+        </div>
       </section>
 
       {/* Quick Price Benchmark Overview */}

@@ -50,8 +50,23 @@ export async function getStaticProps({ params }) {
 }
 
 export default function CalculatorPage({ page, benchmarkRows = [], defaultSummary }) {
+  const STATIC_RELATED = {
+    "etsy-fee-calculator": {
+      slug: "etsy-fee-calculator",
+      categoryLabel: "Channels & Fees",
+      shortTitle: "Etsy Fee Reverse Calc",
+    },
+    "machine-rate-calculator": {
+      slug: "machine-rate-calculator",
+      categoryLabel: "Shop Overhead",
+      shortTitle: "Machine Hourly Rate",
+    },
+  };
   const related = (page.relatedSlugs || [])
-    .map((slug) => CALCULATOR_PAGES.find((p) => p.slug === slug))
+    .map(
+      (slug) =>
+        CALCULATOR_PAGES.find((p) => p.slug === slug) || STATIC_RELATED[slug]
+    )
     .filter(Boolean);
 
   const pageUrl = `${SITE_URL}/${page.slug}`;

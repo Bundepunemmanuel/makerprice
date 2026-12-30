@@ -5,6 +5,7 @@ import { getPagesByCategory } from "../lib/catalog";
 export default function Footer() {
   const laserPages = getPagesByCategory("laser");
   const printPages = getPagesByCategory("3d");
+  const channelPages = getPagesByCategory("channels");
 
   return (
     <footer className="no-print mt-20 border-t border-line bg-surface">
@@ -75,6 +76,13 @@ export default function Footer() {
                   Etsy & Channel Fees
                 </Link>
               </li>
+              {channelPages.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/${p.slug}`} className="hover:text-accent transition-colors">
+                    {p.shortTitle}
+                  </Link>
+                </li>
+              ))}
               <li>
                 <Link href="/methodology" className="hover:text-accent transition-colors">
                   Pricing Methodology
