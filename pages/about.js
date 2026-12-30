@@ -1,13 +1,23 @@
 import Link from "next/link";
 import SeoHead from "../components/SeoHead";
 
+import { SITE_URL } from "../config";
+
 export default function AboutPage() {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name: "About MakerPrice",
+    url: `${SITE_URL}/about`,
+  };
+
   return (
     <>
       <SeoHead
         title="About MakerPrice | Small-Shop Costing & Quote Tools"
         description="Why MakerPrice was built: helping independent laser engraving and 3D printing sellers price accurately, avoid hidden fee traps, and send clear quotes."
         path="/about"
+        schemas={[schema]}
       />
 
       <nav className="mb-5 flex items-center gap-2 text-xs text-mute">

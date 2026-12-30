@@ -3,6 +3,10 @@ import { SITE_URL, LAST_MODIFIED } from "../config";
 
 const STATIC_ROUTES = [
   { path: "", priority: "1.0", changefreq: "weekly" },
+  { path: "laser-calculators", priority: "0.9", changefreq: "weekly" },
+  { path: "3d-printing-calculators", priority: "0.9", changefreq: "weekly" },
+  { path: "machine-rates", priority: "0.9", changefreq: "weekly" },
+  { path: "marketplace-fees", priority: "0.9", changefreq: "weekly" },
   { path: "machine-rate-calculator", priority: "0.9", changefreq: "monthly" },
   { path: "etsy-fee-calculator", priority: "0.9", changefreq: "monthly" },
   { path: "methodology", priority: "0.6", changefreq: "monthly" },

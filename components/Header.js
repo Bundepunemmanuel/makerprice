@@ -4,10 +4,10 @@ import { useRouter } from "next/router";
 import { SITE_NAME } from "../config";
 
 const NAV_LINKS = [
-  { href: "/laser-engraving-pricing-calculator", label: "Laser" },
-  { href: "/3d-printing-cost-calculator", label: "3D Print" },
-  { href: "/machine-rate-calculator", label: "Machine Rate" },
-  { href: "/etsy-fee-calculator", label: "Etsy Fees" },
+  { href: "/laser-calculators", label: "Laser" },
+  { href: "/3d-printing-calculators", label: "3D Print" },
+  { href: "/machine-rates", label: "Machine Rates" },
+  { href: "/marketplace-fees", label: "Marketplace Fees" },
   { href: "/methodology", label: "Methodology" },
 ];
 

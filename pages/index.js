@@ -126,6 +126,7 @@ export default function Home({ sampleJobs = [] }) {
   const laserPages = getPagesByCategory("laser");
   const printPages = getPagesByCategory("3d");
   const channelPages = getPagesByCategory("channels");
+  const machinePages = getPagesByCategory("machines");
 
   const websiteSchema = {
     "@context": "https://schema.org",
@@ -218,14 +219,22 @@ export default function Home({ sampleJobs = [] }) {
       {/* Dedicated Calculator Clusters */}
       <section className="no-print mt-14 grid grid-cols-1 gap-10 lg:grid-cols-2">
         <div>
-          <div className="mb-4 border-b border-line pb-3">
-            <h2 className="font-display text-xl font-bold text-ink">
-              Laser Engraving Calculators
-            </h2>
-            <p className="mt-1 text-sm text-mute">
-              Pre-loaded with typical blank costs, rotary/prep labor, and waste
-              buffers for common laser shop jobs.
-            </p>
+          <div className="mb-4 flex items-end justify-between gap-3 border-b border-line pb-3">
+            <div>
+              <h2 className="font-display text-xl font-bold text-ink">
+                Laser Engraving Calculators
+              </h2>
+              <p className="mt-1 text-sm text-mute">
+                Pre-loaded with typical blank costs, rotary/prep labor, and
+                waste buffers for common laser shop jobs.
+              </p>
+            </div>
+            <Link
+              href="/laser-calculators"
+              className="shrink-0 text-xs font-semibold text-accent hover:underline"
+            >
+              View directory →
+            </Link>
           </div>
           <div className="divide-y divide-line rounded-card border border-line bg-surface">
             {laserPages.map((page) => (
@@ -251,14 +260,22 @@ export default function Home({ sampleJobs = [] }) {
         </div>
 
         <div>
-          <div className="mb-4 border-b border-line pb-3">
-            <h2 className="font-display text-xl font-bold text-ink">
-              3D Printing Calculators
-            </h2>
-            <p className="mt-1 text-sm text-mute">
-              Covers single-color FDM, multi-color AMS/MMU purge waste, MSLA
-              resin consumables, and batch quotes.
-            </p>
+          <div className="mb-4 flex items-end justify-between gap-3 border-b border-line pb-3">
+            <div>
+              <h2 className="font-display text-xl font-bold text-ink">
+                3D Printing Calculators
+              </h2>
+              <p className="mt-1 text-sm text-mute">
+                Covers single-color FDM, multi-color AMS/MMU purge waste, MSLA
+                resin consumables, and batch quotes.
+              </p>
+            </div>
+            <Link
+              href="/3d-printing-calculators"
+              className="shrink-0 text-xs font-semibold text-accent hover:underline"
+            >
+              View directory →
+            </Link>
           </div>
           <div className="divide-y divide-line rounded-card border border-line bg-surface">
             {printPages.map((page) => (
@@ -286,57 +303,102 @@ export default function Home({ sampleJobs = [] }) {
 
       {/* Supporting Utilities & Sales Channel Calculators */}
       <section className="no-print mt-12">
-        <div className="mb-4 border-b border-line pb-3">
-          <h2 className="font-display text-xl font-bold text-ink">
-            Channels, Fees & Shop Rate Calculators
-          </h2>
-          <p className="mt-1 text-sm text-mute">
-            Compare Etsy, Offsite Ads, Shopify, and Craft Fair booth pricing—and
-            calculate your true hourly machine cost.
-          </p>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
+          <div>
+            <h2 className="font-display text-xl font-bold text-ink">
+              Channels, Fees & Shop Rate Calculators
+            </h2>
+            <p className="mt-1 text-sm text-mute">
+              Compare Etsy, Amazon Handmade, Faire Wholesale, Shopify, and Craft
+              Fair booth pricing—and calculate true hourly machine cost.
+            </p>
+          </div>
+          <Link
+            href="/marketplace-fees"
+            className="shrink-0 text-xs font-semibold text-accent hover:underline"
+          >
+            All fee calculators →
+          </Link>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Link
             href="/machine-rate-calculator"
-            className="group rounded-card border border-line bg-surface p-6 transition-colors hover:border-accent"
+            className="group rounded-card border border-line bg-surface p-5 transition-colors hover:border-accent"
           >
             <div className="text-xs font-medium text-mute">Shared utility</div>
-            <div className="mt-1 font-display text-lg font-bold text-ink group-hover:text-accent">
+            <div className="mt-1 font-display text-base font-bold text-ink group-hover:text-accent">
               Machine Hourly Rate Calculator →
             </div>
-            <p className="mt-2 text-sm text-mute">
-              Find the real depreciation, electricity, and maintenance cost per
-              hour for diode, CO₂, fiber, FDM, and resin machines.
+            <p className="mt-2 text-sm text-mute line-clamp-2">
+              Calculate depreciation, electricity, and maintenance cost per hour
+              for any laser or 3D printer.
             </p>
           </Link>
           <Link
             href="/etsy-fee-calculator"
-            className="group rounded-card border border-line bg-surface p-6 transition-colors hover:border-accent"
+            className="group rounded-card border border-line bg-surface p-5 transition-colors hover:border-accent"
           >
             <div className="text-xs font-medium text-mute">Shared utility</div>
-            <div className="mt-1 font-display text-lg font-bold text-ink group-hover:text-accent">
+            <div className="mt-1 font-display text-base font-bold text-ink group-hover:text-accent">
               Etsy & Channel Fee Reverse Calculator →
             </div>
-            <p className="mt-2 text-sm text-mute">
-              See exactly what Etsy takes from $10–$100 sales and what to charge
-              to keep your full dollar profit.
+            <p className="mt-2 text-sm text-mute line-clamp-2">
+              See what Etsy takes from $10–$100 sales and solve what to charge
+              to keep your full profit.
             </p>
           </Link>
           {channelPages.map((page) => (
             <Link
               key={page.slug}
               href={`/${page.slug}`}
-              className="group rounded-card border border-line bg-surface p-6 transition-colors hover:border-accent"
+              className="group rounded-card border border-line bg-surface p-5 transition-colors hover:border-accent"
             >
               <div className="text-xs font-medium text-mute">
                 {page.categoryLabel}
               </div>
-              <div className="mt-1 font-display text-lg font-bold text-ink group-hover:text-accent">
+              <div className="mt-1 font-display text-base font-bold text-ink group-hover:text-accent">
                 {page.shortTitle} Calculator →
               </div>
               <p className="mt-2 text-sm text-mute line-clamp-2">
                 {page.intro}
               </p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Hardware-Specific Machine Rate Directory */}
+      <section className="no-print mt-12">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
+          <div>
+            <h2 className="font-display text-xl font-bold text-ink">
+              Machine Hourly Operating Cost Guides
+            </h2>
+            <p className="mt-1 text-sm text-mute">
+              Hardware-specific depreciation, wattage draw, and maintenance
+              calculators for popular lasers and 3D printers.
+            </p>
+          </div>
+          <Link
+            href="/machine-rates"
+            className="shrink-0 text-xs font-semibold text-accent hover:underline"
+          >
+            Compare all machines →
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {machinePages.map((m) => (
+            <Link
+              key={m.slug}
+              href={`/${m.slug}`}
+              className="group rounded-card border border-line bg-surface p-4 transition-colors hover:border-accent"
+            >
+              <div className="text-xs text-mute">
+                {m.specs.machineClass.split("(")[0].trim()}
+              </div>
+              <div className="mt-1 text-sm font-semibold text-ink group-hover:text-accent">
+                {m.shortTitle} Cost / Hr →
+              </div>
             </Link>
           ))}
         </div>

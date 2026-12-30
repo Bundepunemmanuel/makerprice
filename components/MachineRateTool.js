@@ -1,32 +1,34 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { MACHINE_PRESETS, calculateMachineRate, formatMoney } from "../lib/pricing";
 
-export default function MachineRateTool() {
-  const [presetId, setPresetId] = useState("co2");
-  const [inputs, setInputs] = useState({
-    purchasePrice: MACHINE_PRESETS.co2.purchasePrice,
-    lifespanHours: MACHINE_PRESETS.co2.lifespanHours,
-    wattage: MACHINE_PRESETS.co2.wattage,
-    electricityRate: MACHINE_PRESETS.co2.electricityRate,
-    annualMaintenance: MACHINE_PRESETS.co2.annualMaintenance,
-    annualHours: MACHINE_PRESETS.co2.annualHours,
-    overheadPerHour: 2.0,
-  });
+export default function MachineRateTool({ initialPreset = "co2", initialInputs = null }) {
+  const buildInputs = (id, custom) => {
+    const p = MACHINE_PRESETS[id] || MACHINE_PRESETS.co2;
+    return {
+      purchasePrice: custom?.purchasePrice ?? p.purchasePrice,
+      lifespanHours: custom?.lifespanHours ?? p.lifespanHours,
+      wattage: custom?.wattage ?? p.wattage,
+      electricityRate: custom?.electricityRate ?? p.electricityRate,
+      annualMaintenance: custom?.annualMaintenance ?? p.annualMaintenance,
+      annualHours: custom?.annualHours ?? p.annualHours,
+      overheadPerHour: custom?.overheadPerHour ?? (p.mode === "laser" ? 2.0 : 0.5),
+    };
+  };
+
+  const [presetId, setPresetId] = useState(initialInputs ? "custom" : initialPreset);
+  const [inputs, setInputs] = useState(() => buildInputs(initialPreset, initialInputs));
+
+  useEffect(() => {
+    setPresetId(initialInputs ? "custom" : initialPreset);
+    setInputs(buildInputs(initialPreset, initialInputs));
+  }, [initialPreset, initialInputs]);
 
   const applyPreset = (id) => {
     const p = MACHINE_PRESETS[id];
     if (!p) return;
     setPresetId(id);
-    setInputs({
-      purchasePrice: p.purchasePrice,
-      lifespanHours: p.lifespanHours,
-      wattage: p.wattage,
-      electricityRate: p.electricityRate,
-      annualMaintenance: p.annualMaintenance,
-      annualHours: p.annualHours,
-      overheadPerHour: p.mode === "laser" ? 2.0 : 0.5,
-    });
+    setInputs(buildInputs(id, null));
   };
 
   const result = useMemo(() => calculateMachineRate(inputs), [inputs]);

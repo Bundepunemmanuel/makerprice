@@ -6,11 +6,12 @@ export default function Footer() {
   const laserPages = getPagesByCategory("laser");
   const printPages = getPagesByCategory("3d");
   const channelPages = getPagesByCategory("channels");
+  const machinePages = getPagesByCategory("machines");
 
   return (
     <footer className="no-print mt-20 border-t border-line bg-surface">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <Link
               href="/"
@@ -32,9 +33,12 @@ export default function Footer() {
           </div>
 
           <div>
-            <div className="mb-3 text-xs font-semibold text-ink">
-              Laser Engraving
-            </div>
+            <Link
+              href="/laser-calculators"
+              className="mb-3 inline-block text-xs font-semibold text-ink hover:text-accent"
+            >
+              Laser Engraving →
+            </Link>
             <ul className="space-y-2 text-sm text-mute">
               {laserPages.map((p) => (
                 <li key={p.slug}>
@@ -47,9 +51,12 @@ export default function Footer() {
           </div>
 
           <div>
-            <div className="mb-3 text-xs font-semibold text-ink">
-              3D Printing
-            </div>
+            <Link
+              href="/3d-printing-calculators"
+              className="mb-3 inline-block text-xs font-semibold text-ink hover:text-accent"
+            >
+              3D Printing →
+            </Link>
             <ul className="space-y-2 text-sm text-mute">
               {printPages.map((p) => (
                 <li key={p.slug}>
@@ -62,15 +69,36 @@ export default function Footer() {
           </div>
 
           <div>
-            <div className="mb-3 text-xs font-semibold text-ink">
-              Tools & Guides
-            </div>
+            <Link
+              href="/machine-rates"
+              className="mb-3 inline-block text-xs font-semibold text-ink hover:text-accent"
+            >
+              Machine Rates →
+            </Link>
             <ul className="space-y-2 text-sm text-mute">
               <li>
                 <Link href="/machine-rate-calculator" className="hover:text-accent transition-colors">
-                  Machine Hourly Rate
+                  Custom Machine Rate
                 </Link>
               </li>
+              {machinePages.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/${p.slug}`} className="hover:text-accent transition-colors">
+                    {p.shortTitle}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <Link
+              href="/marketplace-fees"
+              className="mb-3 inline-block text-xs font-semibold text-ink hover:text-accent"
+            >
+              Channels & Guides →
+            </Link>
+            <ul className="space-y-2 text-sm text-mute">
               <li>
                 <Link href="/etsy-fee-calculator" className="hover:text-accent transition-colors">
                   Etsy & Channel Fees

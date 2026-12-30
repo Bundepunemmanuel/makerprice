@@ -9,6 +9,10 @@ export default async function handler(req, res) {
   const key = "8e5cbb455db8428f8a37836e2f37d026";
   const staticPaths = [
     "",
+    "laser-calculators",
+    "3d-printing-calculators",
+    "machine-rates",
+    "marketplace-fees",
     "machine-rate-calculator",
     "etsy-fee-calculator",
     "methodology",

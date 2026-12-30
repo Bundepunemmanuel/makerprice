@@ -1,13 +1,23 @@
 import Link from "next/link";
 import SeoHead from "../components/SeoHead";
 
+import { SITE_URL } from "../config";
+
 export default function MethodologyPage() {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "Pricing Methodology & Formulas",
+    url: `${SITE_URL}/methodology`,
+  };
+
   return (
     <>
       <SeoHead
         title="Pricing Methodology & Formulas | MakerPrice"
-        description="Exact formulas MakerPrice uses for laser engraving and 3D printing pricing: material waste buffers, machine depreciation, setup amortization, margin vs. markup, and channel fees."
+        description="Exact formulas MakerPrice uses for laser and 3D print pricing: waste buffers, machine depreciation, setup amortization, margin vs. markup, and channel fees."
         path="/methodology"
+        schemas={[schema]}
       />
 
       <nav className="mb-5 flex items-center gap-2 text-xs text-mute">
