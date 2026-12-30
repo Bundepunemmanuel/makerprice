@@ -20,9 +20,16 @@ export default function Header() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="whitespace-nowrap shrink-0 font-display text-lg font-extrabold tracking-tight text-ink hover:text-accent transition-colors"
+          className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-lg font-extrabold tracking-tight text-ink transition-colors hover:text-accent"
         >
-          {SITE_NAME}
+          <img
+            src="/logo.png?v=2"
+            alt="MakerPrice logo"
+            width={28}
+            height={28}
+            className="h-7 w-7 rounded-md"
+          />
+          <span>{SITE_NAME}</span>
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">

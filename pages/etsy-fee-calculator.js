@@ -37,12 +37,14 @@ export default function EtsyFeePage() {
           Notes on marketplace fee rates
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-mute">
-          Standard US Etsy estimates use a 6.5% transaction fee, 3% + $0.25
-          payment processing fee, and a $0.20 listing fee per order (plus 15% if
-          attributed to Offsite Ads). Because fees also apply to buyer-paid
-          shipping, entering your shipping charge prevents surprise margin leaks.
-          International sellers and high-volume Offsite Ads tiers (12%) should
-          verify exact rates inside their Etsy Shop Manager.
+          Presets cover US Etsy (6.5% transaction + 3% processing + $0.25/order +
+          $0.20/unit listing renewal), Offsite Ads (15% under $10k/yr or 12% at
+          $10k+/yr), UK Etsy (includes 4% processing and 0.48% regulatory
+          operating fee), and Canada Etsy (includes 3% domestic processing and
+          0.50% regulatory operating fee). Because Etsy charges percentage fees on
+          buyer-paid postage too, entering shipping charged prevents margin
+          leaks. Note that UK processing fees are also subject to VAT and
+          international currency conversion adds 2.5%.
         </p>
       </section>
     </>

@@ -37,6 +37,7 @@ const DEFAULT_LASER = {
   targetMarginPct: 40,
   customPercentFee: "",
   customFixedFee: "",
+  shippingCharged: 0,
   currency: "USD",
 };
 
@@ -109,12 +110,18 @@ export default function PricingCalculator({
   // Sync defaults on page change and apply shared URL query parameters cleanly
   useEffect(() => {
     const base = mergeInitial(initialValues);
-    if (!router.isReady || !router.query.shared) {
+    const q = router.query;
+    const shareKeys = [
+      "shared", "m", "pp", "t", "bc", "fg", "pg", "sg", "sp",
+      "rm", "bm", "bp", "pk", "ex", "w", "mm", "mr", "sm",
+      "lm", "lr", "qty", "ch", "mg", "sh", "cur", "cpf", "cff",
+    ];
+    const hasSharedParams = shareKeys.some((k) => q[k] !== undefined);
+    if (!router.isReady || !hasSharedParams) {
       setForm(base);
       setShowCustomFees(false);
       return;
     }
-    const q = router.query;
     const hasCustomFees = q.cpf !== undefined || q.cff !== undefined;
     setShowCustomFees(hasCustomFees);
     setForm({
@@ -146,6 +153,7 @@ export default function PricingCalculator({
       targetMarginPct: q.mg ?? base.targetMarginPct,
       customPercentFee: typeof q.cpf === "string" ? q.cpf : "",
       customFixedFee: typeof q.cff === "string" ? q.cff : "",
+      shippingCharged: q.sh ?? base.shippingCharged,
       currency:
         typeof q.cur === "string" && CURRENCIES.some((c) => c.code === q.cur)
           ? q.cur
@@ -214,36 +222,59 @@ export default function PricingCalculator({
   };
 
   const handleCopyLink = () => {
-    const params = new URLSearchParams({
-      shared: "1",
-      m: form.mode,
-      pp: form.printProcess,
-      t: form.jobTitle || "Custom Job",
-      bc: String(form.blankCost),
-      fg: String(form.filamentGrams),
-      pg: String(form.purgeGrams),
-      sg: String(form.spoolGrams),
-      sp: String(form.spoolPrice),
-      rm: String(form.resinMl),
-      bm: String(form.bottleMl),
-      bp: String(form.bottlePrice),
-      pk: String(form.packagingCost),
-      ex: String(form.extrasCost),
-      w: String(form.wastePct),
-      mm: String(form.machineMinutes),
-      mr: String(form.machineHourlyRate),
-      sm: String(form.setupMinutes),
-      lm: String(form.laborMinutes),
-      lr: String(form.laborHourlyRate),
-      qty: String(form.quantity),
-      ch: form.channel,
-      mg: String(form.targetMarginPct),
-      cur: form.currency,
-    });
+    const base = mergeInitial(initialValues);
+    const params = new URLSearchParams();
+    const addIfChanged = (key, field, force = false) => {
+      const current = String(form[field] ?? "");
+      const initial = String(base[field] ?? "");
+      if (force || current !== initial) {
+        params.set(key, current);
+      }
+    };
+
+    const modeChanged = form.mode !== base.mode;
+    addIfChanged("m", "mode");
+    if (form.mode === "3d") {
+      addIfChanged("pp", "printProcess", modeChanged);
+    }
+    if ((form.jobTitle || "").trim() && form.jobTitle !== base.jobTitle) {
+      params.set("t", form.jobTitle.trim());
+    }
+
+    if (form.mode === "laser") {
+      addIfChanged("bc", "blankCost", modeChanged);
+    } else if (form.printProcess === "resin") {
+      addIfChanged("rm", "resinMl", modeChanged || form.printProcess !== base.printProcess);
+      addIfChanged("bm", "bottleMl");
+      addIfChanged("bp", "bottlePrice");
+    } else {
+      addIfChanged("fg", "filamentGrams", modeChanged || form.printProcess !== base.printProcess);
+      addIfChanged("pg", "purgeGrams");
+      addIfChanged("sg", "spoolGrams");
+      addIfChanged("sp", "spoolPrice");
+    }
+
+    addIfChanged("pk", "packagingCost");
+    addIfChanged("ex", "extrasCost");
+    addIfChanged("w", "wastePct");
+    addIfChanged("mm", "machineMinutes");
+    addIfChanged("mr", "machineHourlyRate");
+    addIfChanged("sm", "setupMinutes");
+    addIfChanged("lm", "laborMinutes");
+    addIfChanged("lr", "laborHourlyRate");
+    addIfChanged("qty", "quantity");
+    addIfChanged("ch", "channel");
+    addIfChanged("mg", "targetMarginPct");
+    addIfChanged("sh", "shippingCharged");
+    addIfChanged("cur", "currency");
     if (form.customPercentFee !== "") params.set("cpf", String(form.customPercentFee));
     if (form.customFixedFee !== "") params.set("cff", String(form.customFixedFee));
+
     const cleanPath = pagePath === "/" ? "" : pagePath;
-    const shareUrl = `${SITE_URL}${cleanPath}?${params.toString()}`;
+    const qs = params.toString();
+    const shareUrl = qs
+      ? `${SITE_URL}${cleanPath}?${qs}`
+      : `${SITE_URL}${cleanPath || "/"}`;
     copyWithFeedback("link", shareUrl);
   };
 
@@ -536,6 +567,9 @@ export default function PricingCalculator({
                 </button>
               ))}
             </div>
+            <p className="mb-4 text-[11px] text-mute">
+              Presets are typical billed shop rates (overhead & capacity), not raw wear/power floors.
+            </p>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <InputField
@@ -587,8 +621,8 @@ export default function PricingCalculator({
             <h3 className="mb-3 font-display text-sm font-bold text-ink">
               3. Sales Channel & Target Margin
             </h3>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="block">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <label className="block sm:col-span-2">
                 <span className="mb-1 block text-xs font-medium text-ink">
                   Sales channel
                 </span>
@@ -600,9 +634,8 @@ export default function PricingCalculator({
                   {Object.values(SALES_CHANNELS).map((ch) => (
                     <option key={ch.id} value={ch.id}>
                       {ch.label} ({ch.percentFee}%
-                      {ch.fixedFee + ch.listingFee > 0
-                        ? ` + ${sym}${(ch.fixedFee + ch.listingFee).toFixed(2)}`
-                        : ""}
+                      {ch.fixedFee > 0 ? ` + ${sym}${ch.fixedFee.toFixed(2)}` : ""}
+                      {ch.listingFee > 0 ? ` + ${sym}${ch.listingFee.toFixed(2)}/unit` : ""}
                       )
                     </option>
                   ))}
@@ -618,7 +651,17 @@ export default function PricingCalculator({
                 step="1"
                 value={form.targetMarginPct}
                 onChange={(v) => setField("targetMarginPct", v)}
-                hint="True margin of final sale price (not markup)"
+                hint="True margin of sale price"
+              />
+            </div>
+
+            <div className="mt-4 max-w-xs">
+              <InputField
+                label="Buyer-paid shipping (optional / order)"
+                prefix={sym}
+                value={form.shippingCharged}
+                onChange={(v) => setField("shippingCharged", v)}
+                hint="Covers channel % fee charged on postage"
               />
             </div>
 
@@ -768,6 +811,26 @@ export default function PricingCalculator({
                   {formatMoney(quote.totalFeesPerUnit, sym)}
                 </dd>
               </div>
+              {quote.shippingFeePerUnit > 0 && (
+                <div className="flex items-center justify-between gap-2 pl-3 text-xs">
+                  <dt className="text-mute">
+                    Includes fee on {formatMoney(quote.shippingCharged, sym)} shipping
+                  </dt>
+                  <dd className="font-mono text-mute tabular-nums">
+                    {formatMoney(quote.shippingFeePerUnit, sym)}
+                  </dd>
+                </div>
+              )}
+              {quote.listingFeePerUnit > 0 && quote.quantity > 1 && (
+                <div className="flex items-center justify-between gap-2 pl-3 text-xs">
+                  <dt className="text-mute">
+                    Includes {formatMoney(quote.listingFeePerUnit, sym)}/unit listing fee
+                  </dt>
+                  <dd className="font-mono text-mute tabular-nums">
+                    {formatMoney(quote.listingFeePerUnit, sym)}
+                  </dd>
+                </div>
+              )}
               <div className="flex items-center justify-between gap-2 border-t border-line pt-2 font-semibold">
                 <dt className="text-ok">Net profit ({quote.actualMarginPct.toFixed(1)}%)</dt>
                 <dd className="font-mono text-ok tabular-nums">

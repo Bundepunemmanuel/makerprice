@@ -13,9 +13,16 @@ export default function Footer() {
           <div>
             <Link
               href="/"
-              className="font-display text-lg font-extrabold tracking-tight text-ink"
+              className="inline-flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight text-ink"
             >
-              {SITE_NAME}
+              <img
+                src="/logo.png?v=2"
+                alt="MakerPrice logo"
+                width={26}
+                height={26}
+                className="h-[26px] w-[26px] rounded-md"
+              />
+              <span>{SITE_NAME}</span>
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-mute">
               Practical pricing and quoting tools for desktop laser engraving

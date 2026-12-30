@@ -9,6 +9,7 @@ export default function EtsyFeeTool() {
   const [itemCost, setItemCost] = useState(8.5);
   const [targetNet, setTargetNet] = useState(14.0);
   const [shippingCharged, setShippingCharged] = useState(6.0);
+  const [quantity, setQuantity] = useState(1);
   const [selectedChannel, setSelectedChannel] = useState("etsy");
 
   const comparisons = useMemo(
@@ -19,9 +20,10 @@ export default function EtsyFeeTool() {
           targetNet,
           channelId: id,
           shippingCharged,
+          quantity,
         })
       ),
-    [itemCost, targetNet, shippingCharged]
+    [itemCost, targetNet, shippingCharged, quantity]
   );
 
   const active =
@@ -92,6 +94,20 @@ export default function EtsyFeeTool() {
                   </option>
                 ))}
               </select>
+            </label>
+            <label className="block sm:col-span-2">
+              <span className="mb-1 block text-xs font-medium text-ink">
+                Quantity in this order (for per-unit Etsy listing fees)
+              </span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="1"
+                step="1"
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                className="w-full max-w-[160px] rounded-lg border border-line bg-canvas px-3 py-2.5 font-mono text-sm font-medium text-ink tabular-nums outline-none focus:border-accent"
+              />
             </label>
           </div>
         </div>

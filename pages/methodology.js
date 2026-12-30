@@ -50,7 +50,7 @@ export default function MethodologyPage() {
             02. Margin vs. markup (why we divide)
           </h2>
           <div className="mt-3 rounded-lg bg-canvas p-4 font-mono text-xs text-ink sm:text-sm">
-            Sale Price = (Unit Cost + Fixed Fee/Unit) ÷ (1 − Channel Fee% − Target Margin%)
+            Sale Price = (Unit Cost + Listing Fee/Unit + (Order Fixed Fee + Shipping × Fee%) ÷ Qty) ÷ (1 − Channel Fee% − Target Margin%)
           </div>
           <p className="mt-3 text-sm leading-relaxed text-mute">
             Most beginners multiply costs by 1.4 expecting a 40% profit margin,
