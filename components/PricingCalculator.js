@@ -106,46 +106,52 @@ export default function PricingCalculator({
   const [copiedState, setCopiedState] = useState(null);
   const [showCustomFees, setShowCustomFees] = useState(false);
 
-  // Sync defaults when navigating between calculator slugs
+  // Sync defaults on page change and apply shared URL query parameters cleanly
   useEffect(() => {
-    setForm(mergeInitial(initialValues));
-    setShowCustomFees(false);
-  }, [pagePath]);
-
-  // Apply URL query parameters if a shared quote link was opened
-  useEffect(() => {
-    if (!router.isReady) return;
+    const base = mergeInitial(initialValues);
+    if (!router.isReady || !router.query.shared) {
+      setForm(base);
+      setShowCustomFees(false);
+      return;
+    }
     const q = router.query;
-    if (!q.shared) return;
-    setForm((prev) => ({
-      ...prev,
-      mode: q.m === "3d" ? "3d" : q.m === "laser" ? "laser" : prev.mode,
+    const hasCustomFees = q.cpf !== undefined || q.cff !== undefined;
+    setShowCustomFees(hasCustomFees);
+    setForm({
+      ...base,
+      mode: q.m === "3d" ? "3d" : q.m === "laser" ? "laser" : base.mode,
       printProcess:
-        q.pp === "resin" ? "resin" : q.pp === "fdm" ? "fdm" : prev.printProcess,
-      jobTitle: typeof q.t === "string" && q.t.trim() ? q.t.slice(0, 80) : prev.jobTitle,
-      blankCost: q.bc ?? prev.blankCost,
-      filamentGrams: q.fg ?? prev.filamentGrams,
-      purgeGrams: q.pg ?? prev.purgeGrams,
-      spoolPrice: q.sp ?? prev.spoolPrice,
-      resinMl: q.rm ?? prev.resinMl,
-      bottlePrice: q.bp ?? prev.bottlePrice,
-      packagingCost: q.pk ?? prev.packagingCost,
-      extrasCost: q.ex ?? prev.extrasCost,
-      wastePct: q.w ?? prev.wastePct,
-      machineMinutes: q.mm ?? prev.machineMinutes,
-      machineHourlyRate: q.mr ?? prev.machineHourlyRate,
-      setupMinutes: q.sm ?? prev.setupMinutes,
-      laborMinutes: q.lm ?? prev.laborMinutes,
-      laborHourlyRate: q.lr ?? prev.laborHourlyRate,
-      quantity: q.qty ?? prev.quantity,
-      channel: typeof q.ch === "string" && SALES_CHANNELS[q.ch] ? q.ch : prev.channel,
-      targetMarginPct: q.mg ?? prev.targetMarginPct,
+        q.pp === "resin" ? "resin" : q.pp === "fdm" ? "fdm" : base.printProcess,
+      jobTitle:
+        typeof q.t === "string" && q.t.trim() ? q.t.slice(0, 80) : base.jobTitle,
+      blankCost: q.bc ?? base.blankCost,
+      filamentGrams: q.fg ?? base.filamentGrams,
+      purgeGrams: q.pg ?? base.purgeGrams,
+      spoolGrams: q.sg ?? base.spoolGrams,
+      spoolPrice: q.sp ?? base.spoolPrice,
+      resinMl: q.rm ?? base.resinMl,
+      bottleMl: q.bm ?? base.bottleMl,
+      bottlePrice: q.bp ?? base.bottlePrice,
+      packagingCost: q.pk ?? base.packagingCost,
+      extrasCost: q.ex ?? base.extrasCost,
+      wastePct: q.w ?? base.wastePct,
+      machineMinutes: q.mm ?? base.machineMinutes,
+      machineHourlyRate: q.mr ?? base.machineHourlyRate,
+      setupMinutes: q.sm ?? base.setupMinutes,
+      laborMinutes: q.lm ?? base.laborMinutes,
+      laborHourlyRate: q.lr ?? base.laborHourlyRate,
+      quantity: q.qty ?? base.quantity,
+      channel:
+        typeof q.ch === "string" && SALES_CHANNELS[q.ch] ? q.ch : base.channel,
+      targetMarginPct: q.mg ?? base.targetMarginPct,
+      customPercentFee: typeof q.cpf === "string" ? q.cpf : "",
+      customFixedFee: typeof q.cff === "string" ? q.cff : "",
       currency:
         typeof q.cur === "string" && CURRENCIES.some((c) => c.code === q.cur)
           ? q.cur
-          : prev.currency,
-    }));
-  }, [router.isReady]);
+          : base.currency,
+    });
+  }, [pagePath, router.isReady, router.asPath]);
 
   const currencyObj =
     CURRENCIES.find((c) => c.code === form.currency) || CURRENCIES[0];
@@ -216,8 +222,10 @@ export default function PricingCalculator({
       bc: String(form.blankCost),
       fg: String(form.filamentGrams),
       pg: String(form.purgeGrams),
+      sg: String(form.spoolGrams),
       sp: String(form.spoolPrice),
       rm: String(form.resinMl),
+      bm: String(form.bottleMl),
       bp: String(form.bottlePrice),
       pk: String(form.packagingCost),
       ex: String(form.extrasCost),
@@ -232,6 +240,8 @@ export default function PricingCalculator({
       mg: String(form.targetMarginPct),
       cur: form.currency,
     });
+    if (form.customPercentFee !== "") params.set("cpf", String(form.customPercentFee));
+    if (form.customFixedFee !== "") params.set("cff", String(form.customFixedFee));
     const cleanPath = pagePath === "/" ? "" : pagePath;
     const shareUrl = `${SITE_URL}${cleanPath}?${params.toString()}`;
     copyWithFeedback("link", shareUrl);
@@ -472,22 +482,17 @@ export default function PricingCalculator({
                   onChange={(v) => setField("spoolGrams", v)}
                 />
                 <InputField
-                  label="Hardware / packaging"
+                  label="Packaging / unit"
                   prefix={sym}
-                  value={
-                    String(
-                      Number(
-                        (
-                          (parseFloat(form.packagingCost) || 0) +
-                          (parseFloat(form.extrasCost) || 0)
-                        ).toFixed(2)
-                      )
-                    )
-                  }
-                  onChange={(v) => {
-                    setField("packagingCost", v);
-                    setField("extrasCost", 0);
-                  }}
+                  value={form.packagingCost}
+                  onChange={(v) => setField("packagingCost", v)}
+                />
+                <InputField
+                  label="Hardware / inserts"
+                  prefix={sym}
+                  value={form.extrasCost}
+                  onChange={(v) => setField("extrasCost", v)}
+                  hint="Magnets, screws, glue"
                 />
                 <InputField
                   label="Failure buffer"
