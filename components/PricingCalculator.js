@@ -130,14 +130,15 @@ export default function PricingCalculator({
     const base = mergeInitial(initialValues);
     const saved = readSavedDefaults();
     setHasSavedDefaults(Boolean(saved));
+    const lockDefaults = Boolean(initialValues?.lockPageDefaults);
     const savedOverlay = saved
       ? {
           currency:
-            saved.currency && CURRENCIES.some((c) => c.code === saved.currency)
+            !lockDefaults && saved.currency && CURRENCIES.some((c) => c.code === saved.currency)
               ? saved.currency
               : base.currency,
           channel:
-            saved.channel && SALES_CHANNELS[saved.channel]
+            !lockDefaults && saved.channel && SALES_CHANNELS[saved.channel]
               ? saved.channel
               : base.channel,
           laborHourlyRate: saved.laborHourlyRate ?? base.laborHourlyRate,

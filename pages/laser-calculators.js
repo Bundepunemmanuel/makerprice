@@ -37,7 +37,7 @@ export default function LaserCalculatorsHub({ cards, tableRows }) {
   return (
     <CategoryHubView
       title="Laser Engraving Pricing Calculators Directory | MakerPrice"
-      description="All 25 specialized laser engraving calculators—tumblers, coasters, boards, lighters, cake toppers, earrings, journals, stamps, stencils, signage, and metal."
+      description="All 29 specialized laser engraving calculators—tumblers, coasters, lighters, cake toppers, earrings, journals, stamps, sheet yield, diode vs CO2, and jigs."
       path="/laser-calculators"
       h1="Laser Engraving Calculators"
       leadText="Pre-configured templates for diode, CO₂, and fiber laser jobs—covering blank costs, rotary alignment, sheet offcuts, spoilage buffers, and marketplace fees."

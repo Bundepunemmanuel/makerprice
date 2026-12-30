@@ -20,6 +20,23 @@ export async function getStaticProps() {
         "shopify-vs-etsy-pricing-calculator": "2.9% + $0.30",
         "faire-wholesale-pricing-calculator": "15%–25%",
         "amazon-handmade-fee-calculator": "15% flat",
+        "etsy-uk-pricing-calculator": "10.98% + £0.36",
+        "etsy-canada-pricing-calculator": "10.0% + CA$0.52",
+        "etsy-australia-pricing-calculator": "9.5% + A$0.55",
+        "etsy-eu-eurozone-pricing-calculator": "10.5% + €0.49",
+        "etsy-offsite-ads-margin-calculator": "21.5%–24.5%",
+        "shopify-uk-europe-pricing-calculator": "~2.0% + £0.25",
+        "amazon-handmade-uk-eu-calculator": "15%–15.3%",
+        "international-shipping-duty-calculator": "Postage + FX",
+        "tiktok-shop-fee-calculator": "6% + affiliate",
+        "michaels-makerplace-pricing-calculator": "10%–15%",
+        "ebay-3d-print-laser-fee-calculator": "13.25% + $0.30",
+        "corporate-swag-bulk-quote-calculator": "Direct B2B",
+        "rush-order-surcharge-calculator": "+25%–50% rush",
+        "wholesale-moq-tier-pricing-calculator": "10–100 MOQ",
+        "stl-licensing-royalty-cost-calculator": "STL royalty",
+        "consignment-boutique-split-calculator": "30%–50% split",
+        "free-shipping-threshold-calculator": "Baked postage",
       };
       return {
         href: `/${p.slug}`,
@@ -37,10 +54,13 @@ export async function getStaticProps() {
     { id: "direct", href: "/etsy-fee-calculator", label: "Direct / Invoice (0%)" },
     { id: "craft_fair", href: "/craft-fair-pricing-calculator", label: "Craft Fair Square (2.6% + $0.10)" },
     { id: "shopify", href: "/shopify-vs-etsy-pricing-calculator", label: "Shopify Online (2.9% + $0.30)" },
+    { id: "tiktok_shop", href: "/tiktok-shop-fee-calculator", label: "TikTok Shop Base (6% referral)" },
     { id: "etsy", href: "/etsy-fee-calculator", label: "Etsy US Standard (9.5% + $0.45)" },
+    { id: "ebay_maker", href: "/ebay-3d-print-laser-fee-calculator", label: "eBay Maker (13.25% + $0.30)" },
+    { id: "michaels_makerplace", href: "/michaels-makerplace-pricing-calculator", label: "Michaels MakerPlace (15% Basic)" },
     { id: "amazon_handmade", href: "/amazon-handmade-fee-calculator", label: "Amazon Handmade (15% flat)" },
     { id: "faire", href: "/faire-wholesale-pricing-calculator", label: "Faire Wholesale (15% reorder)" },
-    { id: "etsy_offsite", href: "/etsy-fee-calculator", label: "Etsy Offsite Ads (24.5% total)" },
+    { id: "etsy_offsite", href: "/etsy-offsite-ads-margin-calculator", label: "Etsy Offsite Ads (24.5% total)" },
   ];
 
   const tableRows = channels.map((ch) => {

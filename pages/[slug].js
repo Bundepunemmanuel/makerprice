@@ -9,6 +9,8 @@ import {
   getPageBySlug,
 } from "../lib/catalog";
 import {
+  CURRENCIES,
+  SALES_CHANNELS,
   calculateJobQuote,
   calculateMachineRate,
   formatMoney,
@@ -95,29 +97,49 @@ export async function getStaticProps({ params }) {
     };
   }
 
+  const currencyCode = page.defaults?.currency || "USD";
+  const currencySymbol =
+    (CURRENCIES.find((c) => c.code === currencyCode) || CURRENCIES[0]).symbol;
+  const primaryChannelId = page.defaults?.channel || "etsy";
+  const comparisonChannelId =
+    primaryChannelId === "direct" ? "etsy" : primaryChannelId;
+  const primaryChannel =
+    SALES_CHANNELS[comparisonChannelId] || SALES_CHANNELS.etsy;
+
   const benchmarkRows = (page.benchmarkScenarios || []).map((scenario) => {
     const merged = { ...page.defaults, ...(scenario.overrides || {}) };
+    const rowChannelId = scenario.overrides?.channel || comparisonChannelId;
     const directQuote = calculateJobQuote({ ...merged, channel: "direct" });
-    const etsyQuote = calculateJobQuote({ ...merged, channel: "etsy" });
+    const channelQuote = calculateJobQuote({
+      ...merged,
+      channel: rowChannelId,
+    });
     return {
       label: scenario.label,
       note: scenario.note,
       quantity: directQuote.quantity,
       costPerUnit: directQuote.productionCostPerUnit,
       directPrice: directQuote.recommendedPricePerUnit,
-      etsyPrice: etsyQuote.recommendedPricePerUnit,
-      etsyProfit: etsyQuote.netProfitPerUnit,
-      marginPct: etsyQuote.actualMarginPct,
+      etsyPrice: channelQuote.recommendedPricePerUnit,
+      etsyProfit: channelQuote.netProfitPerUnit,
+      marginPct: channelQuote.actualMarginPct,
     };
   });
 
   const directDefault = calculateJobQuote({ ...page.defaults, channel: "direct" });
-  const etsyDefault = calculateJobQuote({ ...page.defaults, channel: "etsy" });
+  const channelDefault = calculateJobQuote({
+    ...page.defaults,
+    channel: comparisonChannelId,
+  });
   const defaultSummary = {
     quantity: directDefault.quantity,
     cost: directDefault.productionCostPerUnit,
     directPrice: directDefault.recommendedPricePerUnit,
-    etsyPrice: etsyDefault.recommendedPricePerUnit,
+    etsyPrice: channelDefault.recommendedPricePerUnit,
+    channelLabel: primaryChannel.shortLabel,
+    channelDescription: primaryChannel.description,
+    currencySymbol,
+    isDirectPrimary: primaryChannelId === "direct",
   };
 
   return { props: { page, benchmarkRows, defaultSummary } };
@@ -130,6 +152,10 @@ export default function CalculatorPage({
   machineSummary = null,
   runRows = [],
 }) {
+  const sym = defaultSummary?.currencySymbol || "$";
+  const chLabel = defaultSummary?.channelLabel || "Etsy US";
+  const chShort =
+    chLabel === "Etsy US" ? "Etsy" : chLabel;
   const related = (page.relatedSlugs || [])
     .map(
       (slug) =>
@@ -150,7 +176,7 @@ export default function CalculatorPage({
     offers: {
       "@type": "Offer",
       price: "0",
-      priceCurrency: "USD",
+      priceCurrency: page.defaults?.currency || "USD",
     },
   };
 
@@ -457,19 +483,31 @@ export default function CalculatorPage({
               <div>
                 <span className="text-xs text-mute">True cost / unit </span>
                 <span className="font-mono text-base font-bold text-ink tabular-nums">
-                  {formatMoney(defaultSummary.cost)}
+                  {formatMoney(defaultSummary.cost, sym)}
                 </span>
               </div>
               <div>
                 <span className="text-xs text-mute">Direct price </span>
-                <span className="font-mono text-base font-bold text-ink tabular-nums">
-                  {formatMoney(defaultSummary.directPrice)}
+                <span
+                  className={`font-mono font-bold tabular-nums ${
+                    defaultSummary.isDirectPrimary
+                      ? "text-lg font-extrabold text-accent"
+                      : "text-base text-ink"
+                  }`}
+                >
+                  {formatMoney(defaultSummary.directPrice, sym)}
                 </span>
               </div>
               <div>
-                <span className="text-xs text-mute">Etsy price </span>
-                <span className="font-mono text-lg font-extrabold text-accent tabular-nums">
-                  {formatMoney(defaultSummary.etsyPrice)}
+                <span className="text-xs text-mute">{chShort} price </span>
+                <span
+                  className={`font-mono font-extrabold tabular-nums ${
+                    defaultSummary.isDirectPrimary
+                      ? "text-base text-ink"
+                      : "text-lg text-accent"
+                  }`}
+                >
+                  {formatMoney(defaultSummary.etsyPrice, sym)}
                 </span>
               </div>
               <span className="text-xs text-mute">
@@ -507,8 +545,8 @@ export default function CalculatorPage({
                   <th className="py-2.5 pr-4">Scenario</th>
                   <th className="py-2.5 pr-4 text-right">Cost / unit</th>
                   <th className="py-2.5 pr-4 text-right">Direct price</th>
-                  <th className="py-2.5 pr-4 text-right">Etsy price</th>
-                  <th className="py-2.5 text-right">Etsy profit / unit</th>
+                  <th className="py-2.5 pr-4 text-right">{chShort} price</th>
+                  <th className="py-2.5 text-right">{chShort} profit / unit</th>
                 </tr>
               </thead>
               <tbody>
@@ -522,16 +560,16 @@ export default function CalculatorPage({
                       <div className="text-xs text-mute">{row.note}</div>
                     </td>
                     <td className="py-3 pr-4 text-right font-mono text-ink tabular-nums">
-                      {formatMoney(row.costPerUnit)}
+                      {formatMoney(row.costPerUnit, sym)}
                     </td>
                     <td className="py-3 pr-4 text-right font-mono text-ink tabular-nums">
-                      {formatMoney(row.directPrice)}
+                      {formatMoney(row.directPrice, sym)}
                     </td>
                     <td className="py-3 pr-4 text-right font-mono font-semibold text-ink tabular-nums">
-                      {formatMoney(row.etsyPrice)}
+                      {formatMoney(row.etsyPrice, sym)}
                     </td>
                     <td className="py-3 text-right font-mono text-ok tabular-nums">
-                      {formatMoney(row.etsyProfit)}
+                      {formatMoney(row.etsyProfit, sym)}
                     </td>
                   </tr>
                 ))}
@@ -539,9 +577,10 @@ export default function CalculatorPage({
             </table>
           </div>
           <p className="mt-3 text-xs text-mute">
-            Direct prices exclude marketplace fees; Etsy prices include US
-            6.5% transaction + 3% processing + $0.25/order + $0.20/unit listing
-            renewal. Target margin: {page.defaults.targetMarginPct}%.
+            Direct prices exclude marketplace fees; {chShort} prices reflect{" "}
+            {defaultSummary?.channelDescription ||
+              "6.5% transaction + 3% processing + $0.25/order + $0.20/unit listing renewal"}
+            {" "}Target margin: {page.defaults.targetMarginPct}%.
           </p>
         </section>
       )}
