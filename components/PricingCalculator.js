@@ -39,7 +39,22 @@ const DEFAULT_LASER = {
   customFixedFee: "",
   shippingCharged: 0,
   currency: "USD",
+  shopName: "",
+  customerName: "",
+  validDays: "14",
 };
+
+const STORAGE_KEY = "makerprice_shop_defaults_v1";
+
+function readSavedDefaults() {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
 
 const DEFAULT_3D = {
   ...DEFAULT_LASER,
@@ -106,10 +121,38 @@ export default function PricingCalculator({
   const [form, setForm] = useState(() => mergeInitial(initialValues));
   const [copiedState, setCopiedState] = useState(null);
   const [showCustomFees, setShowCustomFees] = useState(false);
+  const [showQuoteHeader, setShowQuoteHeader] = useState(false);
+  const [hasSavedDefaults, setHasSavedDefaults] = useState(false);
+  const [saveFeedback, setSaveFeedback] = useState(null);
 
-  // Sync defaults on page change and apply shared URL query parameters cleanly
+  // Sync defaults on page change, apply localStorage shop defaults, or load shared URL query parameters
   useEffect(() => {
     const base = mergeInitial(initialValues);
+    const saved = readSavedDefaults();
+    setHasSavedDefaults(Boolean(saved));
+    const savedOverlay = saved
+      ? {
+          currency:
+            saved.currency && CURRENCIES.some((c) => c.code === saved.currency)
+              ? saved.currency
+              : base.currency,
+          channel:
+            saved.channel && SALES_CHANNELS[saved.channel]
+              ? saved.channel
+              : base.channel,
+          laborHourlyRate: saved.laborHourlyRate ?? base.laborHourlyRate,
+          targetMarginPct: saved.targetMarginPct ?? base.targetMarginPct,
+          wastePct: saved.wastePct ?? base.wastePct,
+          shopName: typeof saved.shopName === "string" ? saved.shopName : "",
+          validDays:
+            saved.validDays !== undefined ? String(saved.validDays) : base.validDays,
+          ...(saved.modeRates?.[base.mode] !== undefined
+            ? { machineHourlyRate: saved.modeRates[base.mode] }
+            : {}),
+        }
+      : {};
+    const mergedBase = { ...base, ...savedOverlay };
+
     const q = router.query;
     const shareKeys = [
       "shared", "m", "pp", "t", "bc", "fg", "pg", "sg", "sp",
@@ -118,7 +161,7 @@ export default function PricingCalculator({
     ];
     const hasSharedParams = shareKeys.some((k) => q[k] !== undefined);
     if (!router.isReady || !hasSharedParams) {
-      setForm(base);
+      setForm(mergedBase);
       setShowCustomFees(false);
       return;
     }
@@ -201,6 +244,44 @@ export default function PricingCalculator({
     setShowCustomFees(false);
   };
 
+  const handleSaveShopDefaults = () => {
+    try {
+      const existing = readSavedDefaults() || {};
+      const next = {
+        ...existing,
+        currency: form.currency,
+        channel: form.channel,
+        laborHourlyRate: form.laborHourlyRate,
+        targetMarginPct: form.targetMarginPct,
+        wastePct: form.wastePct,
+        shopName: form.shopName,
+        validDays: form.validDays,
+        modeRates: {
+          ...(existing.modeRates || {}),
+          [form.mode]: form.machineHourlyRate,
+        },
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      setHasSavedDefaults(true);
+      setSaveFeedback("Saved");
+      setTimeout(() => setSaveFeedback(null), 2000);
+    } catch {
+      setSaveFeedback("Unavailable");
+      setTimeout(() => setSaveFeedback(null), 2000);
+    }
+  };
+
+  const handleClearShopDefaults = () => {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+      setHasSavedDefaults(false);
+      setSaveFeedback("Cleared");
+      setTimeout(() => setSaveFeedback(null), 2000);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const copyWithFeedback = async (key, text) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -217,6 +298,9 @@ export default function PricingCalculator({
       jobTitle: form.jobTitle || "Custom Job",
       symbol: sym,
       quote,
+      shopName: form.shopName,
+      customerName: form.customerName,
+      validDays: form.validDays,
     });
     copyWithFeedback("quote", text);
   };
@@ -344,6 +428,22 @@ export default function PricingCalculator({
                   </option>
                 ))}
               </select>
+              <button
+                type="button"
+                onClick={handleSaveShopDefaults}
+                className="whitespace-nowrap rounded-lg border border-line bg-canvas px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-subtle"
+              >
+                {saveFeedback || "Save defaults"}
+              </button>
+              {hasSavedDefaults && (
+                <button
+                  type="button"
+                  onClick={handleClearShopDefaults}
+                  className="whitespace-nowrap text-xs font-medium text-mute transition-colors hover:text-bad"
+                >
+                  Clear
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleReset}
@@ -690,11 +790,79 @@ export default function PricingCalculator({
                 />
               </div>
             )}
+
+            <div className="mt-5 border-t border-line pt-4">
+              <button
+                type="button"
+                onClick={() => setShowQuoteHeader((s) => !s)}
+                className="text-xs font-medium text-ink hover:text-accent transition-colors"
+              >
+                {showQuoteHeader
+                  ? "Hide client quote details"
+                  : "+ Add shop name, customer & validity for PDF quote"}
+              </button>
+
+              {showQuoteHeader && (
+                <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-medium text-ink">
+                      Your shop name
+                    </span>
+                    <input
+                      type="text"
+                      value={form.shopName}
+                      onChange={(e) => setField("shopName", e.target.value)}
+                      placeholder="Cedar & Spark Studio"
+                      className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:bg-surface"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-medium text-ink">
+                      Prepared for
+                    </span>
+                    <input
+                      type="text"
+                      value={form.customerName}
+                      onChange={(e) => setField("customerName", e.target.value)}
+                      placeholder="Customer / company"
+                      className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:bg-surface"
+                    />
+                  </label>
+                  <InputField
+                    label="Quote valid for"
+                    suffix="days"
+                    step="1"
+                    value={form.validDays}
+                    onChange={(v) => setField("validDays", v)}
+                  />
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Right: Live quote summary panel (sticky on desktop & printable) */}
         <div className="print-only-area rounded-card border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-5">
+          {(form.shopName?.trim() || form.customerName?.trim()) && (
+            <div className="mb-4 border-b border-line pb-3 text-xs">
+              {form.shopName?.trim() && (
+                <div className="font-display text-sm font-bold text-ink">
+                  {form.shopName.trim()}
+                </div>
+              )}
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-mute">
+                {form.customerName?.trim() && (
+                  <span>Prepared for {form.customerName.trim()}</span>
+                )}
+                {form.customerName?.trim() && String(form.validDays).trim() && (
+                  <span aria-hidden="true">·</span>
+                )}
+                {String(form.validDays).trim() && (
+                  <span>Valid {form.validDays} days</span>
+                )}
+              </div>
+            </div>
+          )}
           <div className="border-b border-line pb-4">
             <div className="flex items-baseline justify-between gap-2">
               <div className="text-xs font-medium text-mute">
