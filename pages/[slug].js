@@ -4,8 +4,7 @@ import { useRouter } from "next/router";
 import exercises, { getExerciseBySlug, getAllSlugs } from "../data";
 import Calculator from "../Calculator";
 import { buildStandardsTable, buildPercentageTable, epley1RM } from "../calc";
-
-const SITE_URL = "https://repmax-app.vercel.app";
+import { SITE_URL } from "../config";
 
 export async function getStaticPaths() {
   return {
@@ -138,11 +137,11 @@ export default function ExercisePage({ exercise, standardsTable }) {
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://repmax-app.vercel.app/og-image.png" />
+        <meta property="og:image" content={`${SITE_URL}/og-image.png`} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
-        <meta name="twitter:image" content="https://repmax-app.vercel.app/og-image.png" />
+        <meta name="twitter:image" content={`${SITE_URL}/og-image.png`} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}

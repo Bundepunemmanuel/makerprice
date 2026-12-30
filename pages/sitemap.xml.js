@@ -1,6 +1,5 @@
 import { getAllSlugs } from "../data";
-
-const SITE_URL = "https://repmax-app.vercel.app"; // update once you have a real domain
+import { SITE_URL } from "../config";
 
 function generateSitemap(slugs) {
   const urls = ["", ...slugs]

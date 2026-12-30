@@ -1,9 +1,9 @@
+import { SITE_URL, SITE_HOST } from "../../config";
+
 export default async function handler(req, res) {
   const key = "8e5cbb455db8428f8a37836e2f37d026";
 
-  const urls = [
-    "https://repmax-app.vercel.app/"
-  ];
+  const urls = [`${SITE_URL}/`];
 
   const response = await fetch("https://api.indexnow.org/IndexNow", {
     method: "POST",
@@ -11,9 +11,9 @@ export default async function handler(req, res) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      host: "repmax-app.vercel.app",
+      host: SITE_HOST,
       key,
-      keyLocation: `https://repmax-app.vercel.app/${key}.txt`,
+      keyLocation: `${SITE_URL}/${key}.txt`,
       urlList: urls,
     }),
   });

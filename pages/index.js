@@ -1,6 +1,7 @@
 import Head from "next/head";
 import Link from "next/link";
 import exercises from "../data";
+import { SITE_URL } from "../config";
 
 export default function Home() {
   return (
@@ -11,21 +12,21 @@ export default function Home() {
           name="description"
           content="Free 1-rep max calculators and strength standards for hip thrust, squat, deadlift, bench press, and hack squat. Enter your numbers, see your tier."
         />
-        <link rel="canonical" href="https://repmax-app.vercel.app/" />
+        <link rel="canonical" href={`${SITE_URL}/`} />
         <meta property="og:title" content="RepMax | Are You Stronger Than Average?" />
         <meta
           property="og:description"
           content="Free 1-rep max calculators and strength standards. Enter your numbers, see your tier."
         />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://repmax-app.vercel.app/og-image.png" />
+        <meta property="og:image" content={`${SITE_URL}/og-image.png`} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="RepMax | Are You Stronger Than Average?" />
         <meta
           name="twitter:description"
           content="Free 1-rep max calculators and strength standards. Enter your numbers, see your tier."
         />
-        <meta name="twitter:image" content="https://repmax-app.vercel.app/og-image.png" />
+        <meta name="twitter:image" content={`${SITE_URL}/og-image.png`} />
       </Head>
 
       <section className="mb-10">

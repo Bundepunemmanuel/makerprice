@@ -1,9 +1,10 @@
 import { useState, useMemo, useRef } from "react";
 import QRCode from "qrcode";
 import { lbToKg, kgToLb } from "./calc";
+import { SITE_HOST } from "./config";
 
 const SITE_NAME = "RepMax";
-const SITE_DOMAIN = "repmax-app.vercel.app"; // update once on a final domain
+const SITE_DOMAIN = SITE_HOST;
 
 const TIER_ORDER = ["Beginner", "Novice", "Intermediate", "Advanced", "Elite"];
 
