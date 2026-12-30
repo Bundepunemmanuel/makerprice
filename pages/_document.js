@@ -6,13 +6,14 @@ export default function Document() {
       <Head>
         <script
           async
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-TDZLJWJZ"
+          src="https://www.googletagmanager.com/gtag/js?id=G-RX0XKKY7FL"
         />
         <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`,
+gtag('js', new Date());
+gtag('config', 'G-RX0XKKY7FL');`,
           }}
         />
         <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
