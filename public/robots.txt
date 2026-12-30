@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://makerprice.vercel.app/sitemap.xml

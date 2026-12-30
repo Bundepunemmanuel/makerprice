@@ -3,18 +3,23 @@ module.exports = {
   content: [
     "./pages/**/*.{js,jsx}",
     "./components/**/*.{js,jsx}",
-    "./*.js",
+    "./lib/**/*.{js,jsx}",
   ],
   theme: {
     extend: {
       colors: {
-        peach: "#FDF1E5",
-        card: "#FFFFFF",
-        ink: "#241C18",
-        mute: "#948B82",
-        line: "#F0E1D2",
-        flare: "#FF5A2E",
-        flare2: "#FFB130",
+        canvas: "#F6F7F9",
+        surface: "#FFFFFF",
+        subtle: "#F0F2F5",
+        ink: "#14181F",
+        mute: "#58616E",
+        line: "#DFE3EA",
+        accent: "#C2410C",
+        accentDark: "#9A3412",
+        accentSoft: "#FFF4EE",
+        ok: "#15803D",
+        warn: "#B45309",
+        bad: "#B91C1C",
       },
       fontFamily: {
         display: ["var(--font-display)", "sans-serif"],
@@ -22,7 +27,7 @@ module.exports = {
         mono: ["var(--font-mono)", "monospace"],
       },
       borderRadius: {
-        card: "1.25rem",
+        card: "0.75rem",
       },
     },
   },

@@ -1,90 +1,92 @@
-import Head from "next/head";
 import Link from "next/link";
+import SeoHead from "../components/SeoHead";
 
-export default function Methodology() {
+export default function MethodologyPage() {
   return (
     <>
-      <Head>
-        <title>Methodology | How RepMax Calculates Your Numbers</title>
-        <meta
-          name="description"
-          content="How RepMax estimates your one-rep max and strength tier — the formula, the standards, and their real limitations."
-        />
-      </Head>
+      <SeoHead
+        title="Pricing Methodology & Formulas | MakerPrice"
+        description="Exact formulas MakerPrice uses for laser engraving and 3D printing pricing: material waste buffers, machine depreciation, setup amortization, margin vs. markup, and channel fees."
+        path="/methodology"
+      />
 
-      <Link
-        href="/"
-        className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-mute hover:text-flare"
-      >
-        ← All calculators
-      </Link>
-
-      <h1 className="font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
-        How these numbers are calculated
-      </h1>
-      <p className="mt-4 max-w-xl text-sm text-mute sm:text-base">
-        We'd rather tell you exactly how this works than let you guess.
-        Here's the real formula and where its limitations are.
-      </p>
-
-      <section className="mt-8 rounded-card bg-card p-5 shadow-sm sm:p-7">
-        <h2 className="font-display text-xl font-bold text-ink">
-          Estimating your one-rep max
-        </h2>
-        <p className="mt-3 text-sm text-ink">
-          We use the Epley formula — one of the most widely cited methods for
-          estimating a one-rep max from a submaximal set:
-        </p>
-        <div className="mt-3 rounded-2xl bg-flare/10 px-4 py-3 font-mono text-sm text-ink">
-          1RM ≈ weight × (1 + reps ÷ 30)
-        </div>
-        <p className="mt-3 text-sm text-ink">
-          It's an estimate, not a measurement. Epley tends to run slightly
-          less accurate above 10-12 reps, which is why we cap the calculator
-          at a reasonable rep range — pushing it past that starts to
-          overestimate.
-        </p>
-      </section>
-
-      <section className="mt-8 rounded-card bg-card p-5 shadow-sm sm:p-7">
-        <h2 className="font-display text-xl font-bold text-ink">
-          Where the strength tiers come from
-        </h2>
-        <p className="mt-3 text-sm text-ink">
-          Each exercise's Beginner-through-Elite tiers are expressed as a
-          ratio of your estimated 1RM to your bodyweight. These ratios are
-          our own estimates, built from common, broadly consistent patterns
-          across published strength-standard resources and typical training
-          progressions — not pulled from one single lab study or
-          competition dataset.
-        </p>
-        <p className="mt-3 text-sm text-ink">
-          That means they're a reasonable compass, not a certified
-          benchmark. Individual factors — limb length, training age, how
-          long you've specifically trained that exact lift — can shift where
-          you'd "really" fall more than a bodyweight ratio alone can
-          capture.
-        </p>
-      </section>
-
-      <section className="mt-8 rounded-card bg-card p-5 shadow-sm sm:p-7">
-        <h2 className="font-display text-xl font-bold text-ink">
-          What we don't claim
-        </h2>
-        <ul className="mt-3 space-y-2 text-sm text-ink">
-          <li>• We're not a coach, a physical therapist, or a substitute for either.</li>
-          <li>• These numbers aren't drawn from a single peer-reviewed dataset — treat them as a reasonable estimate, not a certified standard.</li>
-          <li>• Comparison ratios between exercises (like deadlift to trap bar deadlift) are general patterns, not a guarantee for your specific build.</li>
-        </ul>
-      </section>
-
-      <div className="mt-10">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-flare"
-        >
-          ← Back to all calculators
+      <nav className="mb-5 flex items-center gap-2 text-xs text-mute">
+        <Link href="/" className="hover:text-accent">
+          MakerPrice
         </Link>
+        <span aria-hidden="true">/</span>
+        <span className="text-ink">Methodology</span>
+      </nav>
+
+      <section className="mb-8 max-w-3xl">
+        <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+          Pricing Methodology & Formulas
+        </h1>
+        <p className="mt-3 text-base leading-relaxed text-mute">
+          Every number on MakerPrice uses standard unit-economics math with zero
+          hidden multipliers. Here are the exact equations and assumptions behind
+          the calculators.
+        </p>
+      </section>
+
+      <div className="space-y-6">
+        <section className="rounded-card border border-line bg-surface p-6">
+          <h2 className="font-display text-lg font-bold text-ink">
+            01. Production cost floor per unit
+          </h2>
+          <div className="mt-3 rounded-lg bg-canvas p-4 font-mono text-xs text-ink sm:text-sm">
+            Unit Cost = (Material × (1 + Waste%)) + (Machine Cost × (1 + Waste%)) + ((Setup ÷ Qty + Labor) ÷ 60 × Labor Rate) + Packaging & Extras
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-mute">
+            Notice that the waste/failure buffer applies to <strong>both</strong>{" "}
+            material and machine time—when a tumbler or 6-hour print fails, you
+            lose the blank or filament <em>and</em> the machine hours spent
+            running it.
+          </p>
+        </section>
+
+        <section className="rounded-card border border-line bg-surface p-6">
+          <h2 className="font-display text-lg font-bold text-ink">
+            02. Margin vs. markup (why we divide)
+          </h2>
+          <div className="mt-3 rounded-lg bg-canvas p-4 font-mono text-xs text-ink sm:text-sm">
+            Sale Price = (Unit Cost + Fixed Fee/Unit) ÷ (1 − Channel Fee% − Target Margin%)
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-mute">
+            Most beginners multiply costs by 1.4 expecting a 40% profit margin,
+            which actually produces only 28.6% gross margin before fees. Dividing
+            by <span className="font-mono text-ink">(1 − Fee% − Margin%)</span>{" "}
+            solves directly for the true share of the sale price you keep.
+          </p>
+        </section>
+
+        <section className="rounded-card border border-line bg-surface p-6">
+          <h2 className="font-display text-lg font-bold text-ink">
+            03. Multi-color purge waste & resin consumables
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-mute">
+            For multi-color FDM (Bambu AMS, Prusa MMU), purged filament and prime
+            towers are summed directly with model grams before dividing by net
+            spool weight. For MSLA resin, liquid resin cost is computed from
+            slicer mL divided by bottle volume, while IPA, gloves, paper towels,
+            and FEP film belong in the per-job consumables input.
+          </p>
+        </section>
+
+        <section className="rounded-card border border-line bg-surface p-6">
+          <h2 className="font-display text-lg font-bold text-ink">
+            04. Effective hourly wage
+          </h2>
+          <div className="mt-3 rounded-lg bg-canvas p-4 font-mono text-xs text-ink sm:text-sm">
+            Effective Wage = (Order Net Profit + Order Labor Budget) ÷ Total Hands-On Hours
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-mute">
+            This tells you what the entire job actually pays you per hour of
+            your own active time (designing, slicing, loading, weeding, washing,
+            and packing)—including the profit margin earned on top of your base
+            wage.
+          </p>
+        </section>
       </div>
     </>
   );

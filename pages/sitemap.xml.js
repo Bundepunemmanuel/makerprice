@@ -1,13 +1,33 @@
-import { getAllSlugs } from "../data";
-import { SITE_URL } from "../config";
+import { getAllCalculatorSlugs } from "../lib/catalog";
+import { SITE_URL, LAST_MODIFIED } from "../config";
 
-function generateSitemap(slugs) {
-  const urls = ["", ...slugs]
-    .map((slug) => {
+const STATIC_ROUTES = [
+  { path: "", priority: "1.0", changefreq: "weekly" },
+  { path: "machine-rate-calculator", priority: "0.9", changefreq: "monthly" },
+  { path: "etsy-fee-calculator", priority: "0.9", changefreq: "monthly" },
+  { path: "methodology", priority: "0.6", changefreq: "monthly" },
+  { path: "about", priority: "0.5", changefreq: "monthly" },
+];
+
+function generateSitemap(calculatorSlugs) {
+  const dynamicRoutes = calculatorSlugs.map((slug) => ({
+    path: slug,
+    priority:
+      slug === "laser-engraving-pricing-calculator" ||
+      slug === "3d-printing-cost-calculator"
+        ? "0.9"
+        : "0.8",
+    changefreq: "monthly",
+  }));
+
+  const urls = [...STATIC_ROUTES, ...dynamicRoutes]
+    .map(({ path, priority, changefreq }) => {
+      const loc = path ? `${SITE_URL}/${path}` : `${SITE_URL}/`;
       return `  <url>
-    <loc>${SITE_URL}/${slug}</loc>
-    <changefreq>monthly</changefreq>
-    <priority>${slug === "" ? "1.0" : "0.8"}</priority>
+    <loc>${loc}</loc>
+    <lastmod>${LAST_MODIFIED}</lastmod>
+    <changefreq>${changefreq}</changefreq>
+    <priority>${priority}</priority>
   </url>`;
     })
     .join("\n");
@@ -19,7 +39,7 @@ ${urls}
 }
 
 export async function getServerSideProps({ res }) {
-  const sitemap = generateSitemap(getAllSlugs());
+  const sitemap = generateSitemap(getAllCalculatorSlugs());
   res.setHeader("Content-Type", "text/xml");
   res.write(sitemap);
   res.end();
